@@ -1,0 +1,110 @@
+#cv-root {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  pointer-events: none;
+}
+
+#cv-badge {
+  pointer-events: auto;
+  background: rgba(18, 18, 20, 0.92);
+  color: #f2f2f2;
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-width: 210px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  font-size: 13px;
+  line-height: 1.4;
+  backdrop-filter: blur(6px);
+}
+
+#cv-badge .cv-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+#cv-badge .cv-tag {
+  flex: 0 0 48px;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #8a8a92;
+}
+
+#cv-heard { font-style: italic; color: #d8d8df; }
+#cv-move { font-weight: 700; color: #fff; font-variant-ligatures: none; }
+
+#cv-result.cv-ok   { color: #5fd38a; }
+#cv-result.cv-warn { color: #f2c14e; }
+#cv-result.cv-err  { color: #f2766b; }
+#cv-result.cv-info { color: #9aa0a6; }
+
+#cv-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#cv-flip {
+  pointer-events: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: #2b2b30;
+  color: #d8d8df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+}
+
+#cv-flip:hover {
+  transform: translateY(-1px);
+  background: #34343a;
+  color: #fff;
+}
+
+#cv-flip:active svg {
+  transition: transform 0.3s ease;
+  transform: rotate(180deg);
+}
+
+#cv-mic {
+  pointer-events: auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: #2b2b30;
+  color: #d8d8df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+}
+
+#cv-mic:hover { transform: translateY(-1px); }
+
+#cv-mic.cv-on {
+  background: #81b64c;
+  color: #fff;
+  animation: cv-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cv-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(129, 182, 76, 0.55); }
+  70%  { box-shadow: 0 0 0 12px rgba(129, 182, 76, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(129, 182, 76, 0); }
+}

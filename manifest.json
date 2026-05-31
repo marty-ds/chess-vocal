@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Vocal & Narration - Chess.com",
+  "version": "0.1.0",
+  "description": "Speak moves to play them, hear every move narrated aloud. Voice control + blindfold trainer for chess.com.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.chess.com/*"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Chess Vocal & Narration",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.chess.com/*"],
+      "js": [
+        "vendor/chess.min.js",
+        "src/board.js",
+        "src/parser.js",
+        "src/matcher.js",
+        "src/settings.js",
+        "src/speech.js",
+        "src/mover.js",
+        "src/announcer.js",
+        "src/ui.js",
+        "src/content.js"
+      ],
+      "css": ["styles/overlay.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

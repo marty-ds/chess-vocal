@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chess Vocal</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="board-deco" aria-hidden="true"></div>
+
+    <header class="head" style="--i: 0">
+      <div class="mark">
+        <span class="glyph"><img src="../icons/icon128.png" alt="Chess Vocal" /></span>
+        <div class="word">
+          <h1>Chess Vocal</h1>
+          <p data-i18n="subtitle">voice &amp; narration</p>
+        </div>
+      </div>
+      <div class="head-right">
+        <div class="lang" id="lang" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="en" aria-pressed="true"><span class="flag">🇬🇧</span>EN</button>
+          <button class="lang-btn" data-lang="fr" aria-pressed="false"><span class="flag">🇫🇷</span>FR</button>
+        </div>
+        <div class="pulse" id="statusDot" title="status"></div>
+      </div>
+    </header>
+
+    <div class="gated" id="gated">
+      <!-- Voice control -->
+      <section class="card" style="--i: 1">
+        <h2 class="section" data-i18n="secVoice">Voice control</h2>
+        <div class="row">
+          <div class="label">
+            <span class="title" data-i18n="speakTitle">Speak to move</span>
+            <span class="sub" data-i18n="speakSub">Say a move — "knight f3", "e4" — and it plays.</span>
+          </div>
+          <button class="switch" role="switch" aria-checked="true" data-key="voiceInput" aria-label="Toggle speak to move"></button>
+        </div>
+      </section>
+
+      <!-- Narration -->
+      <section class="card" style="--i: 2">
+        <h2 class="section"><span data-i18n="secNarration">Move narration</span> <span class="tag" data-i18n="tagBlindfold">blindfold</span></h2>
+        <div class="row">
+          <div class="label">
+            <span class="title" data-i18n="narrateTitle">Narrate moves aloud</span>
+            <span class="sub" data-i18n="narrateSub">Hear every move spoken — train blindfold.</span>
+          </div>
+          <button class="switch" role="switch" aria-checked="false" data-key="announceMoves" aria-label="Toggle narration"></button>
+        </div>
+
+        <div class="reveal" id="narrationOpts">
+          <div class="inner">
+            <div class="row sub-row">
+              <div class="label"><span class="title sm" data-i18n="yourMoves">Your moves</span></div>
+              <button class="switch sm" role="switch" aria-checked="false" data-key="announceYour" aria-label="Narrate your moves"></button>
+            </div>
+            <div class="row sub-row">
+              <div class="label"><span class="title sm" data-i18n="oppMoves">Opponent's moves</span></div>
+              <button class="switch sm" role="switch" aria-checked="true" data-key="announceOpponent" aria-label="Narrate opponent moves"></button>
+            </div>
+
+            <div class="row stack-row sub-row">
+              <div class="label"><span class="title sm" data-i18n="voiceLabel">Voice</span></div>
+              <div class="voice-pick">
+                <select id="voice" aria-label="Narration voice">
+                  <option value="" data-i18n="browserDefault">Browser default</option>
+                </select>
+                <button id="voiceTest" class="mini" title="Hear a sample">▶</button>
+              </div>
+            </div>
+
+            <div class="row slider-row sub-row">
+              <div class="label"><span class="title sm" data-i18n="pace">Speaking pace</span></div>
+              <div class="slider">
+                <input type="range" id="rate" min="0.6" max="1.6" step="0.1" value="1" />
+                <span class="rate-val" id="rateVal">1.0×</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Board display -->
+      <section class="card" style="--i: 3">
+        <h2 class="section" data-i18n="secBoard">Board</h2>
+        <div class="row">
+          <div class="label">
+            <span class="title" data-i18n="hidePieces">Hide the pieces</span>
+            <span class="sub" data-i18n="hidePiecesSub">Full blindfold — board goes dark.</span>
+          </div>
+          <button class="switch" role="switch" aria-checked="false" data-key="blindfold" aria-label="Hide pieces"></button>
+        </div>
+        <div class="row sub-row">
+          <div class="label">
+            <span class="title" data-i18n="hideCoords">Hide coordinates</span>
+            <span class="sub" data-i18n="hideCoordsSub">Remove the a–h / 1–8 labels.</span>
+          </div>
+          <button class="switch" role="switch" aria-checked="false" data-key="hideCoords" aria-label="Hide coordinates"></button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Master switch -->
+    <section class="card master" style="--i: 4">
+      <div class="row">
+        <div class="label">
+          <span class="title" data-i18n="extension">Extension</span>
+          <span class="sub" id="masterSub">on — active on chess.com</span>
+        </div>
+        <button class="switch lg" role="switch" aria-checked="true" data-key="enabled" aria-label="Toggle extension"></button>
+      </div>
+    </section>
+
+    <footer class="foot" style="--i: 5">
+      <span class="dotline"></span>
+      <span class="hint"><span data-i18n="footOpen">Open</span> <a href="https://www.chess.com/play" target="_blank" rel="noopener">chess.com</a> <span data-i18n="footSave">· settings save instantly</span></span>
+    </footer>
+
+    <a class="bmc" href="https://buymeacoffee.com/chessdev" target="_blank" rel="noopener" style="--i: 6">
+      ☕ <span data-i18n="bmc">Buy me a coffee</span>
+    </a>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

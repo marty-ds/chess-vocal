@@ -72,12 +72,15 @@
   function runCommand(command, transcript) {
     if (command === "flip") {
       const ok = CV.board.flip();
+      const es = settings.lang === "es";
+      const fr = settings.lang === "fr";
+      const moveLabel = fr ? "retourner" : es ? "voltear" : "flip board";
+      const okResult = fr ? "échiquier retourné" : es ? "tablero volteado" : "board flipped";
+      const errResult = fr ? "impossible de retourner" : es ? "no se pudo voltear" : "couldn't flip the board";
       CV.ui.update({
         heard: transcript,
-        move: settings.lang === "fr" ? "retourner" : "flip board",
-        result: ok
-          ? settings.lang === "fr" ? "échiquier retourné" : "board flipped"
-          : settings.lang === "fr" ? "impossible de retourner" : "couldn't flip the board",
+        move: moveLabel,
+        result: ok ? okResult : errResult,
         status: ok ? "ok" : "err",
       });
     }
@@ -148,11 +151,12 @@
   function applyAnnouncer() {
     const on = settings.enabled && settings.announceMoves;
     if (on) {
+      const voice = settings.lang === "fr" ? settings.voiceFr : settings.lang === "es" ? settings.voiceEs : settings.voiceName;
       CV.announcer.start({
         your: settings.announceYour,
         opp: settings.announceOpponent,
         rate: settings.rate,
-        voiceName: settings.lang === "fr" ? settings.voiceFr : settings.voiceName,
+        voiceName: voice,
         lang: settings.lang,
       });
     } else {
@@ -174,7 +178,22 @@
     applyCoords();
   }
 
-  CV.ui.mount(toggleMic, () => runCommand("flip", settings.lang === "fr" ? "retourner" : "flip board"));
+  CV.ui.mount(toggleMic, () => {
+    const flipText = settings.lang === "fr" ? "retourner" : settings.lang === "es" ? "voltear" : "flip board";
+    runCommand("flip", flipText);
+  });
+
+  // Spacebar toggles the mic — but not when the user is typing in an input,
+  // textarea, or contenteditable (e.g. chat, move input fields on chess.com).
+  document.addEventListener("keydown", (e) => {
+    if (e.code !== "Space") return;
+    if (!settings.enabled || !settings.voiceInput) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.target.isContentEditable) return;
+    e.preventDefault();
+    toggleMic();
+  });
 
   CV.settings.get((s) => {
     settings = s;

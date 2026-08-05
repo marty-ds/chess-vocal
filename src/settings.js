@@ -17,7 +17,8 @@
     rate: 1, // speech rate for narration (0.5–1.6)
     voiceName: "Fred", // English narration voice (default: Fred en-US)
     voiceFr: "Google français", // French narration voice (default: Google fr-FR)
-    lang: "en", // interface + voice/narration language: "en" | "fr"
+    voiceEs: "Google español", // Spanish narration voice (default: Google es-ES)
+    lang: "en", // interface + voice/narration language: "en" | "fr" | "es"
   };
 
   function get(cb) {

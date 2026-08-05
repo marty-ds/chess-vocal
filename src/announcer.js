@@ -31,9 +31,19 @@
       promotesTo: "promotion",
       ready: "Narration activée",
     },
+    es: {
+      pieces: { K: "Rey", Q: "Dama", R: "Torre", B: "Alfil", N: "Caballo" },
+      takes: " toma ",
+      castleK: "enroque corto",
+      castleQ: "enroque largo",
+      check: ", jaque",
+      mate: ", jaque mate",
+      promotesTo: "promociona a",
+      ready: "Narración activada",
+    },
   };
   function vocab() {
-    return VOCAB[opts.lang === "fr" ? "fr" : "en"];
+    return VOCAB[opts.lang] || VOCAB.en;
   }
   // Back-compat alias used by older helpers; always the active language's pieces.
   const PIECE_NAMES = new Proxy(
@@ -176,14 +186,16 @@
     } catch (e) {
       /* ignore */
     }
-    const fr = opts.lang === "fr";
-    const want = fr ? /^fr/i : /^en/i;
+    const lang = opts.lang || "en";
+    const langMap = { fr: "fr-FR", es: "es-ES", en: "en-US" };
+    const regexMap = { fr: /^fr/i, es: /^es/i, en: /^en/i };
+    const want = regexMap[lang] || /^en/i;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = fr ? "fr-FR" : "en-US";
+    u.lang = langMap[lang] || "en-US";
     u.rate = opts.rate || 1;
     const voices = synth.getVoices() || [];
     // Honor the chosen voice only if it matches the active language; otherwise
-    // auto-pick one in that language (so French narration isn't read by Fred).
+    // auto-pick one in that language.
     let voice = opts.voiceName ? voices.find((v) => v.name === opts.voiceName) : null;
     if (voice && !want.test(voice.lang)) voice = null;
     if (!voice) voice = voices.find((v) => want.test(v.lang));

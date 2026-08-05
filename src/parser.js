@@ -15,55 +15,62 @@
   const CV = (window.__chessVocal = window.__chessVocal || {});
 
   // Speech-to-text mangles single letters badly, so map every common homophone.
-  // French letter names (bé, cé, dé, effe, gé, ache…) are folded in so the same
-  // parser works whether recognition ran in en-US or fr-FR.
+  // French and Spanish letter names are folded in so the same parser works
+  // whether recognition ran in en-US, fr-FR, or es-ES.
   const FILE_WORDS = {
     a: "a", ay: "a", eh: "a", hey: "a", alpha: "a",
     b: "b", be: "b", bee: "b", bea: "b", bravo: "b", "bé": "b",
-    c: "c", see: "c", sea: "c", si: "c", cee: "c", charlie: "c", "cé": "c", "sé": "c",
-    d: "d", dee: "d", di: "d", delta: "d", "dé": "d",
+    c: "c", see: "c", sea: "c", si: "c", cee: "c", charlie: "c", "cé": "c", "sé": "c", ce: "c",
+    d: "d", dee: "d", di: "d", delta: "d", "dé": "d", de: "d",
     e: "e", ee: "e", echo: "e",
-    f: "f", ef: "f", eff: "f", if: "f", foxtrot: "f", effe: "f", "èf": "f",
-    g: "g", gee: "g", jee: "g", ji: "g", golf: "g", "gé": "g", "jé": "g",
+    f: "f", ef: "f", eff: "f", if: "f", foxtrot: "f", effe: "f", "èf": "f", efe: "f",
+    g: "g", gee: "g", jee: "g", ji: "g", golf: "g", "gé": "g", "jé": "g", ge: "g",
     h: "h", aitch: "h", haitch: "h", age: "h", each: "h", ache: "h", hotel: "h", hache: "h",
   };
 
   const RANK_WORDS = {
-    one: "1", won: "1", wun: "1", un: "1",
-    two: "2", deux: "2", // note: bare "to"/"too" are connectors, handled separately
-    three: "3", tree: "3", free: "3", trois: "3",
-    four: "4", for: "4", fore: "4", quatre: "4",
-    five: "5", cinq: "5",
-    six: "6", sics: "6", sex: "6",
-    seven: "7", sept: "7",
-    eight: "8", ate: "8", ait: "8", huit: "8",
+    one: "1", won: "1", wun: "1", un: "1", uno: "1",
+    two: "2", deux: "2", dos: "2", // note: bare "to"/"too" are connectors, handled separately
+    three: "3", tree: "3", free: "3", trois: "3", tres: "3",
+    four: "4", for: "4", fore: "4", quatre: "4", cuatro: "4",
+    five: "5", cinq: "5", cinco: "5",
+    six: "6", sics: "6", sex: "6", seis: "6",
+    seven: "7", sept: "7", siete: "7",
+    eight: "8", ate: "8", ait: "8", huit: "8", ocho: "8",
   };
 
   const PIECE_WORDS = {
     knight: "N", night: "N", nite: "N", knights: "N", nights: "N",
     cavalier: "N", cavaliers: "N", chevalier: "N", // fr
+    caballo: "N", caballos: "N", // es
     bishop: "B", bishops: "B",
     fou: "B", fous: "B", // fr
+    alfil: "B", alfiles: "B", // es
     rook: "R", rock: "R", rooks: "R", rocks: "R", brook: "R",
     tour: "R", tours: "R", // fr
+    torre: "R", torres: "R", // es
     queen: "Q", queens: "Q", quean: "Q",
     dame: "Q", dames: "Q", reine: "Q", reines: "Q", // fr
+    dama: "Q", damas: "Q", reina: "Q", reinas: "Q", // es
     king: "K", kings: "K",
     roi: "K", rois: "K", // fr
+    rey: "K", reyes: "K", // es
     pawn: "P", pawns: "P", porn: "P", pon: "P", paun: "P", prawn: "P", pun: "P",
     pion: "P", pions: "P", // fr
+    peon: "P", peón: "P", peones: "P", // es
   };
 
   // Words that connect parts of a move ("knight TO f3"). They're dropped, but we
   // remember one was seen so a dangling file with no rank can fall back to rank 2
   // (e.g. "f to" / "rook to e" where the recognizer ate the "two").
-  const CONNECTORS = new Set(["to", "too", "en", "vers", "sur"]);
+  const CONNECTORS = new Set(["to", "too", "en", "vers", "sur", "a", "hacia", "para"]);
 
   const CAPTURE_WORDS = new Set([
     "takes", "take", "taking", "x", "captures", "capture", "capturing",
     "times", "by", "ax", "axe", "ex",
     "captcha", "capcha", "kapcha", "rapture", // common mishearings of "capture"
     "prend", "prends", "prendre", "prise", "mange", "mangé", // fr
+    "toma", "toman", "tomar", "captura", "capturan", "come", "comen", "por", // es
   ]);
 
   function cleanWords(transcript) {
@@ -80,15 +87,18 @@
     // French: "petit roque" = kingside, "grand roque" = queenside.
     if (/grand[\s-]?roque/.test(t)) return "O-O-O";
     if (/petit[\s-]?roque/.test(t)) return "O-O";
+    // Spanish: "enroque largo" / "largo" = queenside, "enroque corto" / "corto" = kingside.
+    if (/enroque[\s-]?largo/.test(t) || /\blargo\b/.test(t)) return "O-O-O";
+    if (/enroque[\s-]?corto/.test(t) || /\bcorto\b/.test(t)) return "O-O";
     if (/\bo-?o-?o\b/.test(t) || /(long|queen)[\s-]?side/.test(t) || /queenside/.test(t)) {
       if (/(long|queen)/.test(t)) return "O-O-O";
     }
     if (/\bo-?o\b/.test(t) || /(short|king)[\s-]?side/.test(t) || /kingside/.test(t)) {
       return "O-O";
     }
-    if (/\bcastl/.test(t) || /\broque/.test(t)) {
-      // bare "castle" / "roque" with no side stated -> default kingside.
-      return /(long|queen|grand)/.test(t) ? "O-O-O" : "O-O";
+    if (/\bcastl/.test(t) || /\broque/.test(t) || /\benroque\b/.test(t)) {
+      // bare "castle" / "roque" / "enroque" with no side stated -> default kingside.
+      return /(long|queen|grand|largo)/.test(t) ? "O-O-O" : "O-O";
     }
     return null;
   }
@@ -106,10 +116,10 @@
     };
   }
 
-  // Non-move spoken commands (e.g. "flip the board" / "retourne l'échiquier").
+  // Non-move spoken commands (e.g. "flip the board" / "retourne l'échiquier" / "voltear el tablero").
   function parseCommand(transcript) {
     const t = transcript.toLowerCase();
-    if (/\bflip\b/.test(t) || /retourn|invers|pivot|bascul|\btourne[rz]?\b/.test(t)) {
+    if (/\bflip\b/.test(t) || /retourn|invers|pivot|bascul|\btourne[rz]?\b/.test(t) || /volte|girar|gira|cambiar|cambia/.test(t)) {
       return { command: "flip", label: "flip board" };
     }
     return null;

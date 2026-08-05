@@ -16,7 +16,7 @@
   function createController(handlers, lang) {
     if (!SR) return null;
     const rec = new SR();
-    rec.lang = lang === "fr" ? "fr-FR" : "en-US";
+    rec.lang = lang === "fr" ? "fr-FR" : lang === "es" ? "es-ES" : "en-US";
     rec.continuous = true;
     rec.interimResults = false;
     rec.maxAlternatives = 6;
@@ -71,9 +71,9 @@
       isActive() {
         return active;
       },
-      // Switch recognition language (e.g. en-US <-> fr-FR). Restarts if listening.
+      // Switch recognition language (e.g. en-US <-> fr-FR <-> es-ES). Restarts if listening.
       setLang(l) {
-        const next = l === "fr" ? "fr-FR" : "en-US";
+        const next = l === "fr" ? "fr-FR" : l === "es" ? "es-ES" : "en-US";
         if (rec.lang === next) return;
         rec.lang = next;
         if (active) {

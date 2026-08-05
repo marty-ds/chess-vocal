@@ -12,6 +12,7 @@ const DEFAULTS = {
   rate: 1,
   voiceName: "Fred",
   voiceFr: "Google français",
+  voiceEs: "Google español",
   lang: "en",
 };
 
@@ -71,6 +72,33 @@ const STRINGS = {
     masterOff: "désactivée",
     testSample: "Cavalier prend e 5, échec",
   },
+  es: {
+    subtitle: "voz & narración",
+    secVoice: "Control de voz",
+    speakTitle: "Hablar para jugar",
+    speakSub: 'Diga un movimiento — «caballo f3», «e4» — y se jugará.',
+    secNarration: "Narración de movimientos",
+    tagBlindfold: "a ciegas",
+    narrateTitle: "Anunciar movimientos en voz alta",
+    narrateSub: "Escuche cada movimiento — entrene a ciegas.",
+    yourMoves: "Sus movimientos",
+    oppMoves: "Movimientos del oponente",
+    voiceLabel: "Voz",
+    browserDefault: "Voz por defecto",
+    pace: "Velocidad de voz",
+    secBoard: "Tablero",
+    hidePieces: "Ocultar las piezas",
+    hidePiecesSub: "A ciegas total — el tablero se oscurece.",
+    hideCoords: "Ocultar coordenadas",
+    hideCoordsSub: "Ocultar las etiquetas a–h / 1–8.",
+    extension: "Extensión",
+    footOpen: "Abrir",
+    footSave: "· los ajustes se guardan al instante",
+    bmc: "Invitarme a un café",
+    masterOn: "activada en chess.com",
+    masterOff: "desactivada",
+    testSample: "Caballo toma e 5, jaque",
+  },
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -86,7 +114,7 @@ function t(key) {
 
 // Swap every [data-i18n] element's text into the active language.
 function applyLang() {
-  document.documentElement.lang = current.lang === "fr" ? "fr" : "en";
+  document.documentElement.lang = current.lang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
@@ -122,7 +150,9 @@ function setRateUI(val) {
 
 // Which setting key holds the voice for the active language, and its value.
 function voiceKey() {
-  return current.lang === "fr" ? "voiceFr" : "voiceName";
+  if (current.lang === "fr") return "voiceFr";
+  if (current.lang === "es") return "voiceEs";
+  return "voiceName";
 }
 function currentVoice() {
   return current[voiceKey()] || "";
@@ -131,7 +161,8 @@ function currentVoice() {
 function populateVoices() {
   const voices = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
   // List voices matching the active language first, then the rest alphabetically.
-  const pref = current.lang === "fr" ? /^fr/i : /^en/i;
+  const prefMap = { fr: /^fr/i, es: /^es/i, en: /^en/i };
+  const pref = prefMap[current.lang] || /^en/i;
   voices.sort((a, b) => {
     const ae = pref.test(a.lang) ? 0 : 1;
     const be = pref.test(b.lang) ? 0 : 1;
@@ -175,7 +206,7 @@ switches.forEach((el) => {
   });
 });
 
-// Language switcher (EN / FR)
+// Language switcher (EN / FR / ES)
 document.querySelectorAll(".lang-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     const lang = btn.dataset.lang;
@@ -192,7 +223,7 @@ document.querySelectorAll(".lang-btn").forEach((btn) => {
 rate.addEventListener("input", () => setRateUI(rate.value));
 rate.addEventListener("change", () => save({ rate: Number(rate.value) }));
 
-// Voice selection — saved per language (voiceName for EN, voiceFr for FR).
+// Voice selection — saved per language (voiceName for EN, voiceFr for FR, voiceEs for ES).
 voiceSel.addEventListener("change", () => {
   current[voiceKey()] = voiceSel.value;
   save({ [voiceKey()]: voiceSel.value });
@@ -203,10 +234,11 @@ $("#voiceTest").addEventListener("click", () => {
   const synth = window.speechSynthesis;
   if (!synth) return;
   synth.cancel();
-  const fr = current.lang === "fr";
-  const want = fr ? /^fr/i : /^en/i;
+  const langMap = { fr: "fr-FR", es: "es-ES", en: "en-US" };
+  const regexMap = { fr: /^fr/i, es: /^es/i, en: /^en/i };
+  const want = regexMap[current.lang] || /^en/i;
   const u = new SpeechSynthesisUtterance(t("testSample"));
-  u.lang = fr ? "fr-FR" : "en-US";
+  u.lang = langMap[current.lang] || "en-US";
   const voices = synth.getVoices() || [];
   let v = voiceSel.value ? voices.find((x) => x.name === voiceSel.value) : null;
   if (v && !want.test(v.lang)) v = null; // chosen voice is wrong language
